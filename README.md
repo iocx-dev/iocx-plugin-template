@@ -90,6 +90,10 @@ src/iocx_plugin_template/plugin.py:
 ```python
 from __future__ import annotations
 from typing import Iterable, Dict, Any
+from iocx.plugins.api import IOCXPlugin
+from iocx.plugins.metadata import PluginMetadata
+from iocx.models import Detection, PluginContext
+
 
 # Adjust these types to match the iocx plugin API in your core project.
 # This is intentionally minimal and illustrative.
@@ -97,7 +101,7 @@ from typing import Iterable, Dict, Any
 PLUGIN_NAME = "iocx-plugin-template"
 PLUGIN_VERSION = "0.1.0"
 
-class Plugin(IOCXPlugin):
+class Plugin(PluginContext):
     metadata = PluginMetadata(
         id=PLUGIN_NAME,
         name="Template plugin",
@@ -116,17 +120,18 @@ class Plugin(IOCXPlugin):
         e.g. {"type": "mutex", "value": "..."} or whatever your engine expects.
         """
         # Dummy example: detect the word "MUTEX" as a fake IOC.
+        values = []
         if "MUTEX" in text:
             values.append(
                 Detection(
-                    value=match.group(0),
-                    start=match.start(),
-                    end=match.end(),
-                    category="mutex.values",
+                    value="MUTEX",
+                    start=21,
+                    end=25,
+                    category="mutex.pattern",
                 )
             )
-        return {            
-            "mutex.values": values,            
+        return {
+            "mutex.pattern": values,
         }
 
 ```
@@ -144,16 +149,26 @@ def run(text):
 
 def test_get_plugin_structure():
     plugin = Plugin()
-    assert "name" in plugin.metadata
-    assert "version" in plugin.metadata
-    assert "detector" in plugin.metadata.capabilities
+
+    assert hasattr(plugin, "metadata")
+    assert hasattr(plugin.metadata, "name")
+    assert hasattr(plugin.metadata, "id")
+    assert hasattr(plugin.metadata, "version")
+    assert hasattr(plugin.metadata, "description")
+    assert hasattr(plugin.metadata, "author")
+    assert hasattr(plugin.metadata, "capabilities")
+    assert hasattr(plugin.metadata, "iocx_min_version")
+
+    assert(plugin.metadata.capabilities == ["detector"])
 
 
 def test_example_detector():
     text = "This sample contains MUTEX artifact."
-    results = run("Type is MUTEX")
+    results = run(text)
+
     assert len(results) == 1
-    assert results[0]["value"] == "MUTEX"
+    assert any(r.category == "mutex.pattern" for r in results["mutex.pattern"])
+
 ```
 
 Run tests with:

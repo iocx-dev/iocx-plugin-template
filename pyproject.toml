@@ -1,0 +1,11 @@
+[project]
+name = "iocx-plugin-template"
+version = "0.1.0"
+description = "Template plugin for the iocx engine"
+requires-python = ">=3.9"
+dependencies = [
+    "iocx>=0.4.0",
+]
+
+[project.entry-points."iocx.plugins"]
+iocx-plugin-template = "iocx_plugin_template.plugin:Plugin"
